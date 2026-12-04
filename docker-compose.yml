@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: huertohogar-backend
+    ports:
+      - "8080:8080"
+    networks:
+      - huertohogar-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: huertohogar-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - huertohogar-net
+
+networks:
+  huertohogar-net:
+    driver: bridge
