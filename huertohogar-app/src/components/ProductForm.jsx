@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import productService from '../../services/productService.js';
-import { AuthContext } from '../../context/AuthContext.jsx';
+import productService from '../services/productService.js';
+import { AuthContext } from '../context/AuthContext.jsx';
 
 const ProductForm = () => {
   const { id } = useParams();
