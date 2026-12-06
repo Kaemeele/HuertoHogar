@@ -1,28 +1,23 @@
-import httpClient from '../api/httpClient.js';
+import { httpClient } from '../api/httpClient';
 
-const list = async () => {
-  const response = await httpClient.get('/api/products');
-  return response.data;
+export const productService = {
+  async list(params = {}) {
+    const response = await httpClient.get('/productos', { params });
+    return response.data;
+  },
+  async findById(id) {
+    const response = await httpClient.get(`/productos/${id}`);
+    return response.data;
+  },
+  async create(producto) {
+    const response = await httpClient.post('/productos', producto);
+    return response.data;
+  },
+  async update(id, producto) {
+    const response = await httpClient.put(`/productos/${id}`, producto);
+    return response.data;
+  },
+  async remove(id) {
+    await httpClient.delete(`/productos/${id}`);
+  },
 };
-
-const find = async (id) => {
-  const response = await httpClient.get(`/api/products/${id}`);
-  return response.data;
-};
-
-const create = async (product) => {
-  const response = await httpClient.post('/api/products', product);
-  return response.data;
-};
-
-const update = async (id, product) => {
-  const response = await httpClient.put(`/api/products/${id}`, product);
-  return response.data;
-};
-
-const remove = async (id) => {
-  await httpClient.delete(`/api/products/${id}`);
-  // DELETE returns 204 No Content; we return undefined
-};
-
-export default { list, find, create, update, remove };

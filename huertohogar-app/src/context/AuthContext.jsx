@@ -1,35 +1,90 @@
-import React, { createContext, useState, useEffect } from 'react';
-import authService from '../services/authService.js';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import {
+  AUTH_EVENT,
+  getAuthSession,
+  saveAuthSession,
+  updateStoredUser,
+  clearAuthSession,
+} from '../utils/authSession';
+import { authService } from '../services/authService';
 
-export const AuthContext = createContext();
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const token = localStorage.getItem('token');
-    const role = localStorage.getItem('role');
-    return token && role ? { token, role } : null;
-  });
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(() => getAuthSession());
 
-  // Keep effect for possible future changes but sync initial state immediately
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const role = localStorage.getItem('role');
-    if (token && role) {
-      setUser({ token, role });
-    }
+    const syncSession = () => setSession(getAuthSession());
+    window.addEventListener(AUTH_EVENT, syncSession);
+    return () => window.removeEventListener(AUTH_EVENT, syncSession);
   }, []);
 
-  const login = async (username, password) => {
-    const result = await authService.login(username, password);
-    setUser({ token: result.token, role: result.role });
-    return result;
-  };
+  // Renovacion proactiva del accessToken 60s antes de expirar
+  useEffect(() => {
+    if (!session?.expiresAt) return undefined;
+    const msUntilRefresh = Math.max(0, session.expiresAt - Date.now() - 60000);
+    const timer = window.setTimeout(async () => {
+      const current = getAuthSession();
+      if (!current?.refreshToken) {
+        clearAuthSession();
+        return;
+      }
+      try {
+        const renewed = await authService.refresh(current.refreshToken);
+        saveAuthSession(renewed);
+      } catch {
+        clearAuthSession();
+      }
+    }, msUntilRefresh);
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-  };
+    return () => window.clearTimeout(timer);
+  }, [session?.expiresAt]);
 
-  const value = { user, login, logout };
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+  const login = useCallback(async (correo, password) => {
+    const data = await authService.login(correo, password);
+    return saveAuthSession(data);
+  }, []);
+
+  const register = useCallback(async (payload) => {
+    const data = await authService.register(payload);
+    return saveAuthSession(data);
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    const freshUser = await authService.me();
+    updateStoredUser(freshUser);
+    return freshUser;
+  }, []);
+
+  const logout = useCallback(() => {
+    clearAuthSession();
+  }, []);
+
+  const user = session?.user || null;
+  const role = user?.rol || null;
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        user,
+        role,
+        isAuthenticated: Boolean(session?.accessToken && user),
+        login,
+        register,
+        logout,
+        refreshProfile,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+  }
+  return context;
+}

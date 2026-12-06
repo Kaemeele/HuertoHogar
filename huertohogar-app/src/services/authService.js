@@ -1,20 +1,20 @@
-import httpClient from '../api/httpClient.js';
+import { httpClient } from '../api/httpClient';
 
-const login = async (username, password) => {
-  try {
-    const response = await httpClient.post('/api/auth/login', { username, password });
-    const { token, role } = response.data;
-    localStorage.setItem('token', token);
-    localStorage.setItem('role', role);
-    return { token, role };
-  } catch (error) {
-    throw error;
-  }
+export const authService = {
+  async login(correo, password) {
+    const response = await httpClient.post('/auth/login', { correo, password });
+    return response.data;
+  },
+  async register(payload) {
+    const response = await httpClient.post('/auth/register', payload);
+    return response.data;
+  },
+  async refresh(refreshToken) {
+    const response = await httpClient.post('/auth/refresh', { refreshToken });
+    return response.data;
+  },
+  async me() {
+    const response = await httpClient.get('/auth/me');
+    return response.data;
+  },
 };
-
-const logout = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('role');
-};
-
-export default { login, logout };

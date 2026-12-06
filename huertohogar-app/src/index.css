@@ -1,0 +1,32 @@
+:root {
+  --bg-principal: #F7F7F7;
+  --color-acento-verde: #2E8B57;
+  --color-acento-amarillo: #FFD700;
+  --color-acento-marron: #8B4513;
+  --texto-principal: #333333;
+  --texto-secundario: #666666;
+  --fuente-general: 'Montserrat', sans-serif;
+  --fuente-titulos: 'Playfair Display', serif;
+}
+
+body {
+  background-color: var(--bg-principal);
+  color: var(--texto-principal);
+  font-family: var(--fuente-general);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulos);
+}
+
+.hover-shadow {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-shadow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1) !important;
+}
